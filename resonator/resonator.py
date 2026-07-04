@@ -33,7 +33,7 @@ async def mul(ctx: Context, x: int, y: int) -> int:
     return x * y
 
 
-async def clc(ctx: Context, expr: parser.Expr) -> int:
+async def clc(ctx: Context, expr) -> int:
     if grp:
         print(f"{grp}/{pid}: {expr}")
 
@@ -44,8 +44,8 @@ async def clc(ctx: Context, expr: parser.Expr) -> int:
             #
             # The expressions are sent to the task queue as invocations
             # which return a handle so we can wait for the result later.
-            px = ctx.options(target="poll://exp/lhs").rpc(clc, lhs)
-            py = ctx.options(target="poll://exp/rhs").rpc(clc, rhs)
+            px = ctx.options(target="exp/lhs").rpc(clc, lhs)
+            py = ctx.options(target="exp/rhs").rpc(clc, rhs)
 
             # Wait for results from the lhs and rhs tasks.
             vx = await px
@@ -55,7 +55,7 @@ async def clc(ctx: Context, expr: parser.Expr) -> int:
             #
             # The operation is sent to the task queue as a call which returns
             # the result directly.
-            return await ctx.options(target="poll://ops").rpc(op, vx, vy)
+            return await ctx.options(target="ops").rpc(op, vx, vy)
 
         case x:
             return x
